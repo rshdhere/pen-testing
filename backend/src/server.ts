@@ -30,6 +30,30 @@ app.post('/generate-otp', async (req: Request, res: Response) => {
     });
 
     
+});
+
+app.post('/reset-password', async (req: Request, res: Response) => {
+
+  const {email, newPassword, otp} = req.body;
+
+  if(!email || !newPassword || !otp){
+    res.status(400).json({
+      message: "email, new-password and otp are required!"
+    })
+    return;
+  }
+
+  if(otpStores[email] === otp){
+    console.log(`password for ${email} has been reset to: ${newPassword}`);
+    delete otpStores[email];
+    res.status(200).json({
+      message: "password has been reset successfully"
+    })
+  } else {
+    res.status(401).json({
+      message: "Invalid otp"
+    })
+  }
 })
 
 const PORT = 3000;
